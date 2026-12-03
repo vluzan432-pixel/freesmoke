@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Легше — М'яка відмова від под-систем</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #f4f6f5;
+      --surface-color: #ffffff;
+      --surface-elevated: #eef2f0;
+      --text-primary: #17211d;
+      --text-secondary: #5c6e66;
+      --text-muted: #8a9b93;
+      --border-color: rgba(23, 33, 29, 0.08);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.13);
+      --accent-text: #ffffff;
+      --sos-bg: #eef2ff;
+      --sos-text: #4338ca;
+      --sos-border: rgba(67, 56, 202, 0.18);
+      --ring-track: rgba(23, 33, 29, 0.07);
+      --shadow-soft: 0 8px 30px rgba(15, 23, 20, 0.06);
+      --shadow-btn: 0 12px 28px rgba(16, 185, 129, 0.28);
+    }
+
+    html.dark {
+      --bg-color: #0e1412;
+      --surface-color: #17201d;
+      --surface-elevated: #1f2b27;
+      --text-primary: #f1f5f3;
+      --text-secondary: #9fb0a8;
+      --text-muted: #6c7f77;
+      --border-color: rgba(241, 245, 243, 0.08);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --accent-text: #062219;
+      --sos-bg: rgba(99, 102, 241, 0.16);
+      --sos-text: #a5b4fc;
+      --sos-border: rgba(165, 180, 252, 0.22);
+      --ring-track: rgba(241, 245, 243, 0.09);
+      --shadow-soft: 0 10px 32px rgba(0, 0, 0, 0.35);
+      --shadow-btn: 0 12px 28px rgba(52, 211, 153, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 448px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-color);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+      border-radius: 22px;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .surface-muted {
+      background-color: var(--surface-elevated);
+    }
+
+    /* Progress Ring Animations */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.45s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Main +1 Puff Button tactile bounce */
+    .puff-btn {
+      background: linear-gradient(145deg, var(--accent), #059669);
+      color: #ffffff;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .puff-btn:active {
+      transform: scale(0.94);
+    }
+
+    .puff-btn.pulse-pop {
+      animation: popBeat 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popBeat {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+
+    /* Habit checkbox animation */
+    .habit-check {
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .habit-row {
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .habit-row:active {
+      transform: scale(0.985);
+    }
+
+    /* Breathing Orb Animation */
+    .breath-orb {
+      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1), background-color 1s ease, box-shadow 1s ease;
+    }
+
+    .breath-orb.phase-inhale {
+      transform: scale(1.28);
+      box-shadow: 0 0 55px rgba(52, 211, 153, 0.45);
+    }
+
+    .breath-orb.phase-hold {
+      transform: scale(1.28);
+      box-shadow: 0 0 65px rgba(99, 102, 241, 0.45);
+    }
+
+    .breath-orb.phase-exhale {
+      transform: scale(0.84);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.22);
+    }
+
+    /* Bottom Sheet & Modal Transitions */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .bottom-sheet {
+      transform: translateY(0);
+    }
+
+    /* Toast */
+    .toast {
+      transform: translate(-50%, -18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.4);
+      border: 3px solid var(--surface-color);
+    }
+
+    .tab-bar {
+      background-color: color-mix(in srgb, var(--surface-color) 88%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-color);
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    .view-panel {
+      animation: fadeSlide 0.24s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appRoot">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast fixed top-4 left-1/2 z-50 px-4 py-2.5 rounded-full text-sm font-medium shadow-lg flex items-center gap-2"
+         style="background-color: var(--text-primary); color: var(--bg-color);">
+      <span id="toastText">Збережено</span>
+    </div>
+
+    <!-- ==================== ONBOARDING VIEW ==================== -->
+    <section id="onboardingView" class="hidden flex-1 flex flex-col justify-between px-5 pt-6 pb-8">
+      <div>
+        <!-- Top Brand + Theme Toggle -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-2xl flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+              <i data-lucide="wind" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="text-lg font-bold tracking-tight leading-none">Легше</h1>
+              <p class="text-xs mt-0.5" style="color: var(--text-muted);">М'яке зниження без стресу</p>
+            </div>
+          </div>
+          <button id="onboardingThemeBtn" type="button" aria-label="Змінити тему"
+                  class="w-9 h-9 rounded-full surface-muted flex items-center justify-center"
+                  style="color: var(--text-secondary);">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Step Progress Dots -->
+        <div class="flex items-center gap-2 mb-6">
+          <div id="stepBar1" class="h-1.5 flex-1 rounded-full transition-all duration-300" style="background: var(--accent);"></div>
+          <div id="stepBar2" class="h-1.5 flex-1 rounded-full transition-all duration-300 surface-muted"></div>
+          <div id="stepBar3" class="h-1.5 flex-1 rounded-full transition-all duration-300 surface-muted"></div>
+        </div>
+
+        <!-- Step 1: Baseline Puffs or Calibration -->
+        <div id="obStep1" class="view-panel space-y-5">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent);">Крок 1 з 3</span>
+            <h2 class="text-2xl font-bold mt-1 leading-tight">Скільки приблизно тяг ти робиш за день?</h2>
+            <p class="text-sm mt-2 leading-relaxed" style="color: var(--text-secondary);">
+              Не потрібно бути ідеально точним — це просто твоя точка старту. Або обери калібрування без лімітів.
+            </p>
+          </div>
+
+          <!-- Mode Cards -->
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="modeKnownBtn" class="card p-3.5 text-left transition-all border-2"
+                    style="border-color: var(--accent);">
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center mb-2" style="background: var(--accent-soft); color: var(--accent);">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+              </div>
+              <div class="font-semibold text-sm">Приблизно знаю</div>
+              <div class="text-xs mt-0.5" style="color: var(--text-secondary);">Задам число зараз</div>
+            </button>
+            <button type="button" id="modeCalibBtn" class="card p-3.5 text-left transition-all border-2 border-transparent">
+              <div class="w-8 h-8 rounded-xl surface-muted flex items-center justify-center mb-2" style="color: var(--text-secondary);">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+              </div>
+              <div class="font-semibold text-sm">Калібрування</div>
+              <div class="text-xs mt-0.5" style="color: var(--text-secondary);">3 дні без лімітів</div>
+            </button>
+          </div>
+
+          <!-- Puffs Slider Box -->
+          <div id="baselineSliderBox" class="card p-5 space-y-4">
+            <div class="flex items-end justify-between">
+              <span class="text-sm font-medium" style="color: var(--text-secondary);">Орієнтир на день</span>
+              <div class="flex items-baseline gap-1.5">
+                <input id="baselineNumberInput" type="number" min="10" max="600" value="120"
+                       class="w-20 text-right text-3xl font-extrabold bg-transparent outline-none border-b-2 pb-0.5"
+                       style="border-color: var(--accent); color: var(--text-primary);" />
+                <span class="text-sm font-medium" style="color: var(--text-secondary);">тяг</span>
+              </div>
+            </div>
+            <input id="baselineRange" type="range" min="20" max="350" step="5" value="120" />
+            <div class="flex justify-between text-xs" style="color: var(--text-muted);">
+              <span>20 (рідко)</span>
+              <span>120 (середньо)</span>
+              <span>350+ (часто)</span>
+            </div>
+          </div>
+
+          <!-- Calibration Explanation Box -->
+          <div id="calibrationInfoBox" class="hidden card p-4 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-semibold text-sm">3 дні спокійного спостереження</div>
+              <p class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">
+                Перші 3 дні ми просто рахуємо тяги без жодних обмежень. На 4-й день додаток сам вирахує твій чесний середній показник і побудує м'який графік зниження.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Liquid Strength -->
+        <div id="obStep2" class="hidden view-panel space-y-5">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent);">Крок 2 з 3</span>
+            <h2 class="text-2xl font-bold mt-1 leading-tight">Яка зараз міцність твоєї рідини?</h2>
+            <p class="text-sm mt-2 leading-relaxed" style="color: var(--text-secondary);">
+              Це допоможе давати точні поради саме для под-систем — інколи зниження міцності дає більший ефект, ніж жорсткі ліміти.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3" id="strengthOptions">
+            <button type="button" data-strength="50" class="strength-card card p-4 text-left border-2 transition-all" style="border-color: var(--accent);">
+              <div class="text-xl font-extrabold">50 мг</div>
+              <div class="text-xs mt-1" style="color: var(--text-secondary);">Висока (5% сіль)</div>
+            </button>
+            <button type="button" data-strength="25" class="strength-card card p-4 text-left border-2 border-transparent transition-all">
+              <div class="text-xl font-extrabold">25 мг</div>
+              <div class="text-xs mt-1" style="color: var(--text-secondary);">Середня (2.5%)</div>
+            </button>
+            <button type="button" data-strength="10" class="strength-card card p-4 text-left border-2 border-transparent transition-all">
+              <div class="text-xl font-extrabold">10 мг</div>
+              <div class="text-xs mt-1" style="color: var(--text-secondary);">Легка (1%)</div>
+            </button>
+            <button type="button" data-strength="0" class="strength-card card p-4 text-left border-2 border-transparent transition-all">
+              <div class="text-xl font-extrabold">0 мг</div>
+              <div class="text-xs mt-1" style="color: var(--text-secondary);">Без нікотину</div>
+            </button>
+          </div>
+
+          <div class="card p-4 flex items-center justify-between gap-3">
+            <label for="customStrengthInput" class="text-sm font-medium" style="color: var(--text-secondary);">Або своя міцність (мг):</label>
+            <input id="customStrengthInput" type="number" min="0" max="70" placeholder="напр. 35"
+                   class="w-24 px-3 py-2 rounded-xl text-right text-sm font-semibold surface-muted outline-none"
+                   style="color: var(--text-primary);" />
+          </div>
+        </div>
+
+        <!-- Step 3: Tapering Pace -->
+        <div id="obStep3" class="hidden view-panel space-y-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent);">Крок 3 з 3</span>
+            <h2 class="text-2xl font-bold mt-1 leading-tight">Обери комфортний темп</h2>
+            <p class="text-sm mt-2 leading-relaxed" style="color: var(--text-secondary);">
+              Знижуємо навантаження поступово, щоб нервова система встигала адаптуватися без стресу.
+            </p>
+          </div>
+
+          <div class="space-y-2.5" id="paceOptions">
+            <button type="button" data-pace="gentle" class="pace-card w-full card p-4 text-left border-2 border-transparent flex items-center justify-between transition-all">
+              <div>
+                <div class="font-bold text-base flex items-center gap-2">
+                  М'який
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">Без тиску</span>
+                </div>
+                <div class="text-xs mt-1" style="color: var(--text-secondary);">-5% тяг кожні 4 дні</div>
+              </div>
+              <i data-lucide="feather" class="w-5 h-5" style="color: var(--text-muted);"></i>
+            </button>
+
+            <button type="button" data-pace="optimal" class="pace-card w-full card p-4 text-left border-2 flex items-center justify-between transition-all" style="border-color: var(--accent);">
+              <div>
+                <div class="font-bold text-base flex items-center gap-2">
+                  Оптимальний
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">Рекомендовано</span>
+                </div>
+                <div class="text-xs mt-1" style="color: var(--text-secondary);">-10% тяг кожні 3 дні</div>
+              </div>
+              <i data-lucide="trending-down" class="w-5 h-5" style="color: var(--accent);"></i>
+            </button>
+
+            <button type="button" data-pace="custom" class="pace-card w-full card p-4 text-left border-2 border-transparent flex items-center justify-between transition-all">
+              <div>
+                <div class="font-bold text-base">Свій план</div>
+                <div class="text-xs mt-1" style="color: var(--text-secondary);">Налаштуй відсоток та інтервал вручну</div>
+              </div>
+              <i data-lucide="settings-2" class="w-5 h-5" style="color: var(--text-muted);"></i>
+            </button>
+          </div>
+
+          <!-- Custom Pace Inputs -->
+          <div id="customPaceBox" class="hidden card p-4 grid grid-cols-2 gap-3">
+            <div>
+              <label for="customDropPct" class="text-xs font-medium block mb-1" style="color: var(--text-secondary);">Зниження (%)</label>
+              <input id="customDropPct" type="number" min="2" max="25" value="8"
+                     class="w-full px-3 py-2 rounded-xl text-sm font-bold surface-muted outline-none"
+                     style="color: var(--text-primary);" />
+            </div>
+            <div>
+              <label for="customStepDays" class="text-xs font-medium block mb-1" style="color: var(--text-secondary);">Кожні (днів)</label>
+              <input id="customStepDays" type="number" min="2" max="14" value="4"
+                     class="w-full px-3 py-2 rounded-xl text-sm font-bold surface-muted outline-none"
+                     style="color: var(--text-primary);" />
+            </div>
+          </div>
+
+          <!-- Forecast Preview -->
+          <div class="card p-4 flex items-center gap-3" style="background: var(--accent-soft); border-color: transparent;">
+            <i data-lucide="calendar-check" class="w-5 h-5 shrink-0" style="color: var(--accent);"></i>
+            <p id="paceForecastText" class="text-xs leading-relaxed font-medium" style="color: var(--text-primary);">
+              Стартуємо зі 120 тяг. За 30 днів денний ліміт м'яко знизиться приблизно до 42 тяг.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Thumb-Zone Navigation for Onboarding -->
+      <div class="pt-6 space-y-3">
+        <div class="flex items-center gap-3">
+          <button id="obBackBtn" type="button" class="hidden px-5 py-4 rounded-2xl font-semibold text-sm surface-muted"
+                  style="color: var(--text-secondary);">
+            Назад
+          </button>
+          <button id="obNextBtn" type="button" class="flex-1 py-4 rounded-2xl font-bold text-base transition-transform active:scale-[0.98]"
+                  style="background: var(--accent); color: var(--accent-text); box-shadow: var(--shadow-btn);">
+            Далі
+          </button>
+        </div>
+        <button id="loadDemoBtn" type="button" class="w-full py-2.5 text-xs font-medium rounded-xl transition-opacity hover:opacity-80"
+                style="color: var(--text-muted);">
+          Переглянути демо з історією за 14 днів →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div id="mainApp" class="hidden flex-1 flex flex-col">
+      <!-- Compact Sticky Top Bar -->
+      <header class="px-5 pt-4 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+            <i data-lucide="wind" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-sm font-bold leading-tight">Легше</div>
+            <div id="headerSubtitle" class="text-[11px] font-medium" style="color: var(--text-muted);">День 1 · 50 мг</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="themeToggleBtn" type="button" aria-label="Змінити тему"
+                  class="w-9 h-9 rounded-full surface-muted flex items-center justify-center transition-transform active:scale-90"
+                  style="color: var(--text-secondary);">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <button id="settingsOpenBtn" type="button" aria-label="Налаштування"
+                  class="w-9 h-9 rounded-full surface-muted flex items-center justify-center transition-transform active:scale-90"
+                  style="color: var(--text-secondary);">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Main Content -->
+      <main class="flex-1 px-5 pb-28 pt-2 space-y-4">
+
+        <!-- ========== TAB 1: DASHBOARD ========== -->
+        <section id="tabDashboard" class="view-panel space-y-4">
+          <!-- Progress Ring Card -->
+          <div class="card px-5 py-5 flex flex-col items-center relative">
+            <div id="calibrationBadge" class="hidden mb-2 px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5"
+                 style="background: var(--accent-soft); color: var(--accent);">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+              <span id="calibrationBadgeText">Калібрування · День 1 з 3</span>
+            </div>
+
+            <!-- SVG Circular Ring -->
+            <div class="relative w-52 h-52 flex items-center justify-center">
+              <svg class="w-full h-full" viewBox="0 0 220 220">
+                <circle cx="110" cy="110" r="94" fill="none" stroke="var(--ring-track)" stroke-width="16"></circle>
+                <circle id="progressRingCircle" class="progress-ring-circle" cx="110" cy="110" r="94" fill="none"
+                        stroke="#10b981" stroke-width="16" stroke-linecap="round"
+                        stroke-dasharray="590.62" stroke-dashoffset="590.62"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Сьогодні</span>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span id="todayPuffsCount" class="text-4xl font-extrabold tracking-tight">0</span>
+                  <span id="todayLimitSlash" class="text-base font-semibold" style="color: var(--text-muted);">/ 120</span>
+                </div>
+                <span class="text-xs font-medium mt-0.5" style="color: var(--text-secondary);">тяг</span>
+                <span id="ringStatusPill" class="mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                      style="background: var(--accent-soft); color: var(--accent);">
+                  Спокійний темп
+                </span>
+              </div>
+            </div>
+
+            <!-- Quick mini metrics under ring -->
+            <div class="w-full grid grid-cols-3 gap-2 mt-3 pt-3 border-t" style="border-color: var(--border-color);">
+              <div class="text-center">
+                <div class="text-[11px]" style="color: var(--text-muted);">Залишок</div>
+                <div id="metricRemaining" class="text-sm font-bold mt-0.5">120</div>
+              </div>
+              <div class="text-center border-x" style="border-color: var(--border-color);">
+                <div class="text-[11px]" style="color: var(--text-muted);">Звички</div>
+                <div id="metricHabitsMini" class="text-sm font-bold mt-0.5">0 / 4</div>
+              </div>
+              <div class="text-center">
+                <div class="text-[11px]" style="color: var(--text-muted);">У плані</div>
+                <div id="metricStreakMini" class="text-sm font-bold mt-0.5">1 дн.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Recommendation Card (Dynamic) -->
+          <div id="smartTipCard" class="card p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div id="tipIconWrap" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                     style="background: var(--accent-soft); color: var(--accent);">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <div id="tipBadge" class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--accent);">Порада дня</div>
+                  <h3 id="tipTitle" class="text-sm font-bold leading-snug">Чудовий початок дня</h3>
+                </div>
+              </div>
+              <button id="nextTipBtn" type="button" aria-label="Наступна порада"
+                      class="w-7 h-7 rounded-lg surface-muted flex items-center justify-center shrink-0"
+                      style="color: var(--text-secondary);">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <p id="tipBody" class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+              Кожна відкладена тяга тренує дофамінові рецептори спокійніше реагувати на імпульс.
+            </p>
+            <!-- Trigger Selector shown when over limit -->
+            <div id="triggerSelectorBox" class="hidden pt-2 border-t space-y-2" style="border-color: var(--border-color);">
+              <div class="text-[11px] font-semibold" style="color: var(--text-muted);">Що найбільше спровокувало сьогодні?</div>
+              <div class="flex flex-wrap gap-1.5" id="triggerChips">
+                <button type="button" data-trigger="stress" class="trigger-chip px-2.5 py-1 rounded-full text-xs font-medium surface-muted" style="color: var(--text-secondary);">Стрес</button>
+                <button type="button" data-trigger="boredom" class="trigger-chip px-2.5 py-1 rounded-full text-xs font-medium surface-muted" style="color: var(--text-secondary);">Нудьга</button>
+                <button type="button" data-trigger="coffee" class="trigger-chip px-2.5 py-1 rounded-full text-xs font-medium surface-muted" style="color: var(--text-secondary);">Кава / їжа</button>
+                <button type="button" data-trigger="scrolling" class="trigger-chip px-2.5 py-1 rounded-full text-xs font-medium surface-muted" style="color: var(--text-secondary);">Скролінг</button>
+                <button type="button" data-trigger="social" class="trigger-chip px-2.5 py-1 rounded-full text-xs font-medium surface-muted" style="color: var(--text-secondary);">Компанія</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- One-Handed Thumb-Zone Action Deck -->
+          <div class="pt-1 space-y-3">
+            <!-- Primary Counter Controls Row -->
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+              <!-- Undo -1 -->
+              <button id="undoPuffBtn" type="button"
+                      class="card py-3.5 px-3 flex flex-col items-center justify-center gap-1 transition-all active:scale-95 disabled:opacity-40">
+                <i data-lucide="rotate-ccw" class="w-5 h-5" style="color: var(--text-secondary);"></i>
+                <span class="text-xs font-semibold" style="color: var(--text-secondary);">-1 відкат</span>
+              </button>
+
+              <!-- Big Center +1 Tap Button -->
+              <button id="addPuffBtn" type="button"
+                      class="puff-btn w-28 h-28 rounded-full flex flex-col items-center justify-center select-none">
+                <span class="text-3xl font-extrabold leading-none">+1</span>
+                <span class="text-xs font-semibold opacity-90 mt-1">тяга</span>
+              </button>
+
+              <!-- Batch / Manual Input -->
+              <button id="openBatchBtn" type="button"
+                      class="card py-3.5 px-3 flex flex-col items-center justify-center gap-1 transition-all active:scale-95">
+                <i data-lucide="layers" class="w-5 h-5" style="color: var(--text-secondary);"></i>
+                <span class="text-xs font-semibold" style="color: var(--text-secondary);">Пачкою</span>
+              </button>
+            </div>
+
+            <!-- SOS Button -->
+            <button id="openSosBtn" type="button"
+                    class="w-full py-3.5 px-4 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+                    style="background-color: var(--sos-bg); color: var(--sos-text); border: 1px solid var(--sos-border);">
+              <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+              <span>SOS · Хочу затягнутись (60с дихання)</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ========== TAB 2: DAILY HABITS CHECKLIST ========== -->
+        <section id="tabHabits" class="hidden view-panel space-y-4">
+          <div class="card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-bold">Звички на сьогодні</h2>
+                <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Маленькі дії, що ламають автоматизм</p>
+              </div>
+              <div id="habitsRatioBadge" class="px-3 py-1 rounded-full text-xs font-bold"
+                   style="background: var(--accent-soft); color: var(--accent);">
+                0 / 4
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full overflow-hidden surface-muted">
+              <div id="habitsProgressBar" class="h-full rounded-full transition-all duration-500"
+                   style="width: 0%; background: var(--accent);"></div>
+            </div>
+          </div>
+
+          <!-- Checklist Items Container -->
+          <div id="habitsList" class="space-y-2.5"></div>
+
+          <!-- Add Custom Habit -->
+          <form id="addHabitForm" class="card p-3 flex items-center gap-2">
+            <input id="newHabitInput" type="text" maxlength="80" placeholder="Додати власну звичку..."
+                   class="flex-1 bg-transparent px-2 py-2 text-sm outline-none"
+                   style="color: var(--text-primary);" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition-transform active:scale-95"
+                    style="background: var(--accent); color: var(--accent-text);">
+              Додати
+            </button>
+          </form>
+
+          <!-- Pod-Specific Behavioral Guide -->
+          <div class="card p-4 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="lightbulb" class="w-4 h-4" style="color: var(--accent);"></i>
+              <h3 class="text-sm font-bold">Хитрощі для под-систем</h3>
+            </div>
+            <ul class="space-y-2 text-xs leading-relaxed" style="color: var(--text-secondary);">
+              <li class="flex items-start gap-2">
+                <span class="mt-1 w-1.5 h-1.5 rounded-full shrink-0" style="background: var(--accent);"></span>
+                <span><strong>Правило іншої кімнати:</strong> якщо под не лежить біля клавіатури чи ліжка, зникає до 30% «несвідомих» тяг під час скролінгу.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-1 w-1.5 h-1.5 rounded-full shrink-0" style="background: var(--accent);"></span>
+                <span><strong>Зміна смаку:</strong> перехід із солодких фруктових рідин на ментол або нейтральний смак зменшує бажання тягнутися до поду «як до цукерки».</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-1 w-1.5 h-1.5 rounded-full shrink-0" style="background: var(--accent);"></span>
+                <span><strong>Сходинка міцності:</strong> коли поточний ліміт стане комфортним, спробуй перейти на наступну меншу міцність (наприклад, з 50 мг на 25 мг).</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ========== TAB 3: STATISTICS & PROGRESS ========== -->
+        <section id="tabStats" class="hidden view-panel space-y-4">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="card p-4">
+              <div class="flex items-center gap-1.5 text-xs font-medium" style="color: var(--text-secondary);">
+                <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+                <span>Днів у плані</span>
+              </div>
+              <div id="statStreakValue" class="text-3xl font-extrabold mt-2">1</div>
+              <div id="statStreakSub" class="text-[11px] mt-0.5" style="color: var(--text-muted);">Поточна серія</div>
+            </div>
+            <div class="card p-4">
+              <div class="flex items-center gap-1.5 text-xs font-medium" style="color: var(--text-secondary);">
+                <i data-lucide="shield-check" class="w-4 h-4" style="color: var(--accent);"></i>
+                <span>Уникнуто тяг</span>
+              </div>
+              <div id="statAvoidedValue" class="text-3xl font-extrabold mt-2">0</div>
+              <div id="statAvoidedSub" class="text-[11px] mt-0.5" style="color: var(--text-muted);">від стартової точки</div>
+            </div>
+          </div>
+
+          <!-- Chart Card -->
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold">Динаміка тяг</h2>
+                <p id="chartSubtitle" class="text-[11px]" style="color: var(--text-muted);">Факт проти ліміту плану</p>
+              </div>
+              <div class="flex p-1 rounded-xl surface-muted">
+                <button id="range7Btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all"
+                        style="background: var(--surface-color); color: var(--text-primary);">7 дн</button>
+                <button id="range30Btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all"
+                        style="color: var(--text-secondary);">30 дн</button>
+              </div>
+            </div>
+            <div class="relative h-56 w-full">
+              <canvas id="puffsChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Plan Details & Milestones -->
+          <div class="card p-4 space-y-3">
+            <h3 class="text-sm font-bold">Твій маршрут зниження</h3>
+            <div class="space-y-2.5 text-xs">
+              <div class="flex items-center justify-between py-1.5 border-b" style="border-color: var(--border-color);">
+                <span style="color: var(--text-secondary);">Стартовий рівень</span>
+                <span id="statBaselineVal" class="font-bold">120 тяг / день</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b" style="border-color: var(--border-color);">
+                <span style="color: var(--text-secondary);">Поточна міцність рідини</span>
+                <span id="statStrengthVal" class="font-bold">50 мг</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b" style="border-color: var(--border-color);">
+                <span style="color: var(--text-secondary);">Темп зниження</span>
+                <span id="statPaceVal" class="font-bold">-10% кожні 3 дні</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b" style="border-color: var(--border-color);">
+                <span style="color: var(--text-secondary);">Наступний крок</span>
+                <span id="statNextStepVal" class="font-bold" style="color: var(--accent);">Через 3 дні</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5">
+                <span style="color: var(--text-secondary);">Подоланих SOS-хвиль</span>
+                <span id="statSosCountVal" class="font-bold">0</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation Bar (One-Handed Friendly) -->
+      <nav class="tab-bar fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[448px] z-30 px-4 pt-2">
+        <div class="grid grid-cols-3 gap-1">
+          <button type="button" data-tab="dashboard" class="nav-btn py-1.5 rounded-xl flex flex-col items-center gap-1 transition-colors"
+                  style="color: var(--accent);">
+            <i data-lucide="circle-dot" class="w-5 h-5"></i>
+            <span class="text-[11px] font-semibold">Головна</span>
+          </button>
+          <button type="button" data-tab="habits" class="nav-btn py-1.5 rounded-xl flex flex-col items-center gap-1 transition-colors"
+                  style="color: var(--text-muted);">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            <span class="text-[11px] font-semibold">Звички</span>
+          </button>
+          <button type="button" data-tab="stats" class="nav-btn py-1.5 rounded-xl flex flex-col items-center gap-1 transition-colors"
+                  style="color: var(--text-muted);">
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+            <span class="text-[11px] font-semibold">Прогрес</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- ==================== MODAL: BATCH / MANUAL INPUT ==================== -->
+    <div id="batchModal" class="modal-backdrop fixed inset-0 z-40 flex items-end justify-center bg-black/50 backdrop-blur-[2px]">
+      <div class="bottom-sheet w-full max-w-[448px] rounded-t-3xl p-5 pb-8 space-y-4"
+           style="background-color: var(--surface-color); border-top: 1px solid var(--border-color);">
+        <div class="w-10 h-1 rounded-full mx-auto surface-muted"></div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold">Запис тяг</h3>
+          <button id="closeBatchBtn" type="button" class="w-8 h-8 rounded-full surface-muted flex items-center justify-center"
+                  style="color: var(--text-secondary);">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="grid grid-cols-2 p-1 rounded-2xl surface-muted">
+          <button id="batchTabAdd" type="button" class="py-2 rounded-xl text-xs font-bold transition-all"
+                  style="background: var(--surface-color); color: var(--text-primary);">Додати пачкою</button>
+          <button id="batchTabTotal" type="button" class="py-2 rounded-xl text-xs font-bold transition-all"
+                  style="color: var(--text-secondary);">Підсумок з поду</button>
+        </div>
+
+        <!-- Panel: Add Batch -->
+        <div id="batchAddPanel" class="space-y-3">
+          <p class="text-xs" style="color: var(--text-secondary);">Зручно, якщо робив серію тяг і хочеш додати все одним кліком:</p>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-quick-add="5" class="quick-add-btn py-3 rounded-2xl font-bold text-sm surface-muted active:scale-95 transition-transform">+5</button>
+            <button type="button" data-quick-add="10" class="quick-add-btn py-3 rounded-2xl font-bold text-sm surface-muted active:scale-95 transition-transform">+10</button>
+            <button type="button" data-quick-add="15" class="quick-add-btn py-3 rounded-2xl font-bold text-sm surface-muted active:scale-95 transition-transform">+15</button>
+            <button type="button" data-quick-add="25" class="quick-add-btn py-3 rounded-2xl font-bold text-sm surface-muted active:scale-95 transition-transform">+25</button>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <input id="batchAddInput" type="number" min="1" max="500" placeholder="Своє число, напр. 12"
+                   class="flex-1 px-4 py-3 rounded-2xl text-sm font-semibold surface-muted outline-none"
+                   style="color: var(--text-primary);" />
+            <button id="confirmBatchAddBtn" type="button" class="px-5 py-3 rounded-2xl font-bold text-sm"
+                    style="background: var(--accent); color: var(--accent-text);">Додати</button>
+          </div>
+        </div>
+
+        <!-- Panel: Set Exact Daily Total -->
+        <div id="batchTotalPanel" class="hidden space-y-3">
+          <p class="text-xs" style="color: var(--text-secondary);">Введи точну цифру з лічильника на екрані твого поду за сьогодні (замінить поточне значення):</p>
+          <div class="flex items-center gap-2">
+            <input id="batchTotalInput" type="number" min="0" max="1000" placeholder="Загалом за день"
+                   class="flex-1 px-4 py-3 rounded-2xl text-base font-bold surface-muted outline-none"
+                   style="color: var(--text-primary);" />
+            <button id="confirmBatchTotalBtn" type="button" class="px-5 py-3 rounded-2xl font-bold text-sm"
+                    style="background: var(--accent); color: var(--accent-text);">Зберегти</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: SOS 60s BREATHING ==================== -->
+    <div id="sosModal" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div class="bottom-sheet w-full max-w-[448px] rounded-t-3xl sm:rounded-3xl p-6 pb-8 space-y-5"
+           style="background-color: var(--surface-color); border: 1px solid var(--border-color);">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--sos-text);">SOS-пауза · 60 секунд</span>
+            <h3 class="text-lg font-bold mt-0.5">Перечекаймо цю хвилю</h3>
+          </div>
+          <button id="closeSosBtn" type="button" class="w-8 h-8 rounded-full surface-muted flex items-center justify-center"
+                  style="color: var(--text-secondary);">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Breathing Orb Visualizer -->
+        <div class="py-5 flex flex-col items-center justify-center">
+          <div class="relative w-44 h-44 flex items-center justify-center">
+            <div id="breathOrb" class="breath-orb w-32 h-32 rounded-full flex flex-col items-center justify-center text-white"
+                 style="background: linear-gradient(135deg, #10b981, #6366f1);">
+              <span id="breathPhaseLabel" class="text-base font-bold">Готовий?</span>
+              <span id="breathPhaseTimer" class="text-xs opacity-90 mt-0.5">4с · 4с · 4с</span>
+            </div>
+          </div>
+          <div class="mt-3 text-center">
+            <div id="sosCountdown" class="text-2xl font-extrabold tabular-nums">01:00</div>
+            <p id="sosStatusHint" class="text-xs mt-1" style="color: var(--text-secondary);">Пік бажання зазвичай триває всього 1–3 хвилини</p>
+          </div>
+        </div>
+
+        <!-- Quick Craving-Buster Tip -->
+        <div class="p-3.5 rounded-2xl surface-muted flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--accent);">Як перебити тягу</div>
+            <p id="sosTipText" class="text-xs leading-relaxed" style="color: var(--text-primary);">
+              Зроби 5 повільних ковтків прохолодної води — це перемикає рецептори в горлі.
+            </p>
+          </div>
+          <button id="nextSosTipBtn" type="button" aria-label="Інша порада"
+                  class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center"
+                  style="background: var(--surface-color); color: var(--text-secondary);">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center gap-3">
+          <button id="sosToggleBtn" type="button" class="flex-1 py-3.5 rounded-2xl font-bold text-sm transition-transform active:scale-[0.98]"
+                  style="background: var(--accent); color: var(--accent-text);">
+            Почати дихання
+          </button>
+          <button id="sosResetBtn" type="button" class="px-4 py-3.5 rounded-2xl font-semibold text-sm surface-muted"
+                  style="color: var(--text-secondary);">
+            Скинути
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: SETTINGS & JSON ==================== -->
+    <div id="settingsModal" class="modal-backdrop fixed inset-0 z-40 flex items-end justify-center bg-black/50 backdrop-blur-[2px]">
+      <div class="bottom-sheet w-full max-w-[448px] rounded-t-3xl p-5 pb-8 space-y-4 max-h-[85dvh] overflow-y-auto"
+           style="background-color: var(--surface-color); border-top: 1px solid var(--border-color);">
+        <div class="w-10 h-1 rounded-full mx-auto surface-muted"></div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold">Налаштування плану</h3>
+          <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-full surface-muted flex items-center justify-center"
+                  style="color: var(--text-secondary);">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="setStrength" class="text-xs font-medium block mb-1" style="color: var(--text-secondary);">Міцність рідини (мг)</label>
+              <input id="setStrength" type="number" min="0" max="70" class="w-full px-3 py-2.5 rounded-xl text-sm font-bold surface-muted outline-none" style="color: var(--text-primary);" />
+            </div>
+            <div>
+              <label for="setBaseline" class="text-xs font-medium block mb-1" style="color: var(--text-secondary);">База тяг / день</label>
+              <input id="setBaseline" type="number" min="10" max="600" class="w-full px-3 py-2.5 rounded-xl text-sm font-bold surface-muted outline-none" style="color: var(--text-primary);" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="setDropPct" class="text-xs font-medium block mb-1" style="color: var(--text-secondary);">Зниження (%)</label>
+              <input id="setDropPct" type="number" min="2" max="25" class="w-full px-3 py-2.5 rounded-xl text-sm font-bold surface-muted outline-none" style="color: var(--text-primary);" />
+            </div>
+            <div>
+              <label for="setStepDays" class="text-xs font-medium block mb-1" style="color: var(--text-secondary);">Інтервал (днів)</label>
+              <input id="setStepDays" type="number" min="2" max="14" class="w-full px-3 py-2.5 rounded-xl text-sm font-bold surface-muted outline-none" style="color: var(--text-primary);" />
+            </div>
+          </div>
+
+          <button id="saveSettingsBtn" type="button" class="w-full py-3 rounded-2xl font-bold text-sm"
+                  style="background: var(--accent); color: var(--accent-text);">
+            Зберегти зміни
+          </button>
+        </div>
+
+        <div class="pt-3 border-t space-y-2" style="border-color: var(--border-color);">
+          <button id="copyJsonBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold surface-muted flex items-center justify-center gap-2"
+                  style="color: var(--text-primary);">
+            <i data-lucide="code-2" class="w-4 h-4"></i>
+            <span>Скопіювати JSON-дані (структура localStorage)</span>
+          </button>
+          <button id="loadDemoFromSettingsBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold surface-muted flex items-center justify-center gap-2"
+                  style="color: var(--text-secondary);">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Завантажити демо-історію (14 днів)</span>
+          </button>
+          <button id="resetAppBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2"
+                  style="background: rgba(251, 113, 133, 0.12); color: #fb7185;">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Скинути профіль і пройти онбординг заново</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       MODULE 1: Date Helpers
+    ========================================================================= */
+    const DateUtil = {
+      toKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      },
+      fromKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      },
+      daysBetween(startKey, endKey) {
+        const a = this.fromKey(startKey);
+        const b = this.fromKey(endKey);
+        return Math.max(0, Math.round((b - a) / 86400000));
+      },
+      addDays(date, delta) {
+        const copy = new Date(date.getTime());
+        copy.setDate(copy.getDate() + delta);
+        return copy;
+      },
+      shortLabel(key) {
+        const d = this.fromKey(key);
+        return d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' });
+      }
+    };
+
+    /* =========================================================================
+       MODULE 2: Telegram WebApp SDK Bridge
+    ========================================================================= */
+    const TelegramBridge = {
+      tg: (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null,
+      isInsideTelegram: Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData),
+
+      init() {
+        if (!this.tg) return;
+        try {
+          this.tg.ready();
+          this.tg.expand();
+          this.applyTelegramTheme();
+          this.tg.onEvent('themeChanged', () => this.applyTelegramTheme());
+        } catch (_) {}
+      },
+
+      applyTelegramTheme() {
+        if (!this.tg || !this.isInsideTelegram) return;
+        const tp = this.tg.themeParams || {};
+        const root = document.documentElement;
+        if (this.tg.colorScheme === 'dark') {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+        if (tp.bg_color) root.style.setProperty('--bg-color', tp.bg_color);
+        if (tp.secondary_bg_color) root.style.setProperty('--surface-color', tp.secondary_bg_color);
+        if (tp.text_color) root.style.setProperty('--text-primary', tp.text_color);
+        if (tp.hint_color) root.style.setProperty('--text-secondary', tp.hint_color);
+      },
+
+      hapticImpact(style = 'light') {
+        try {
+          if (this.tg && this.tg.HapticFeedback) {
+            this.tg.HapticFeedback.impactOccurred(style);
+            return;
+          }
+          if (navigator.vibrate) navigator.vibrate(style === 'heavy' ? 28 : 12);
+        } catch (_) {}
+      },
+
+      hapticNotification(type = 'success') {
+        try {
+          if (this.tg && this.tg.HapticFeedback) {
+            this.tg.HapticFeedback.notificationOccurred(type);
+          }
+        } catch (_) {}
+      },
+
+      hapticSelection() {
+        try {
+          if (this.tg && this.tg.HapticFeedback) {
+            this.tg.HapticFeedback.selectionChanged();
+          }
+        } catch (_) {}
+      },
+
+      setMainButton(text, onClick, visible = true) {
+        if (!this.tg || !this.isInsideTelegram || !this.tg.MainButton) return;
+        try {
+          this.tg.MainButton.offClick(this._lastMainHandler);
+          if (visible) {
+            this._lastMainHandler = onClick;
+            this.tg.MainButton.setText(text);
+            this.tg.MainButton.onClick(onClick);
+            this.tg.MainButton.show();
+          } else {
+            this.tg.MainButton.hide();
+          }
+        } catch (_) {}
+      }
+    };
+
+    /* =========================================================================
+       MODULE 3: Storage Service (Backend-Ready JSON Schema)
+    ========================================================================= */
+    const STORAGE_KEY = 'lehshe_tma_state_v1';
+
+    const DEFAULT_HABITS = [
+      { id: 'h_water', title: 'Випити склянку води замість першої ранкової тяги', custom: false },
+      { id: 'h_desk', title: 'Прибрати под з робочого столу (поза зоною витягнутої руки)', custom: false },
+      { id: 'h_delay', title: 'Відкласти хоча б одну тягу на 10 хвилин', custom: false },
+      { id: 'h_sleep', title: 'Не палити за годину до сну', custom: false }
+    ];
+
+    const StorageService = {
+      createEmptyState() {
+        return {
+          schemaVersion: 1,
+          onboarded: false,
+          themePreference: 'auto', // 'auto' | 'light' | 'dark'
+          profile: {
+            mode: 'known', // 'known' | 'calibration'
+            baselinePuffs: 120,
+            liquidStrengthMg: 50,
+            pacePreset: 'optimal', // 'gentle' | 'optimal' | 'custom'
+            dropPercent: 10,
+            stepDays: 3,
+            startDate: DateUtil.toKey()
+          },
+          dailyLogs: {
+            // 'YYYY-MM-DD': { puffs: number, limit: number|null, triggers: string[], updatedAt: ISO }
+          },
+          habits: DEFAULT_HABITS.map(h => ({ ...h })),
+          habitCompletions: {
+            // 'YYYY-MM-DD': ['h_water', ...]
+          },
+          sosCompletedCount: 0
+        };
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return this.createEmptyState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...this.createEmptyState(),
+            ...parsed,
+            profile: { ...this.createEmptyState().profile, ...(parsed.profile || {}) }
+          };
+        } catch (_) {
+          return this.createEmptyState();
+        }
+      },
+
+      save(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      },
+
+      clear() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+      }
+    };
+
+    /* =========================================================================
+       MODULE 4: Tapering & Analytics Engine
+    ========================================================================= */
+    const TaperEngine = {
+      isCalibrating(state, dateKey = DateUtil.toKey()) {
+        if (state.profile.mode !== 'calibration') return false;
+        const dayIndex = DateUtil.daysBetween(state.profile.startDate, dateKey);
+        return dayIndex < 3;
+      },
+
+      getCalibrationDay(state, dateKey = DateUtil.toKey()) {
+        return Math.min(3, DateUtil.daysBetween(state.profile.startDate, dateKey) + 1);
+      },
+
+      getEffectiveBaseline(state) {
+        if (state.profile.mode === 'calibration') {
+          const keys = Object.keys(state.dailyLogs).sort().slice(0, 3);
+          const vals = keys.map(k => state.dailyLogs[k].puffs).filter(v => v > 0);
+          if (vals.length > 0) {
+            return Math.max(15, Math.round(vals.reduce((a, b) => a + b, 0) / vals.length));
+          }
+        }
+        return Math.max(10, Number(state.profile.baselinePuffs) || 120);
+      },
+
+      getLimitForDate(state, dateKey = DateUtil.toKey()) {
+        if (this.isCalibrating(state, dateKey)) return null;
+        const baseline = this.getEffectiveBaseline(state);
+        const startOffset = state.profile.mode === 'calibration' ? 3 : 0;
+        const elapsed = Math.max(0, DateUtil.daysBetween(state.profile.startDate, dateKey) - startOffset);
+        const stepDays = Math.max(1, Number(state.profile.stepDays) || 3);
+        const dropPct = Math.min(40, Math.max(1, Number(state.profile.dropPercent) || 10));
+        const stepsCompleted = Math.floor(elapsed / stepDays);
+        const rawLimit = baseline * Math.pow(1 - dropPct / 100, stepsCompleted);
+        return Math.max(5, Math.round(rawLimit));
+      },
+
+      getNextStepInfo(state) {
+        const todayKey = DateUtil.toKey();
+        if (this.isCalibrating(state, todayKey)) {
+          const left = 3 - DateUtil.daysBetween(state.profile.startDate, todayKey);
+          return `Старт лімітів через ${left} дн.`;
+        }
+        const startOffset = state.profile.mode === 'calibration' ? 3 : 0;
+        const elapsed = Math.max(0, DateUtil.daysBetween(state.profile.startDate, todayKey) - startOffset);
+        const stepDays = Math.max(1, Number(state.profile.stepDays) || 3);
+        const daysUntilNext = stepDays - (elapsed % stepDays);
+        const currentLimit = this.getLimitForDate(state, todayKey);
+        const nextLimit = Math.max(5, Math.round(currentLimit * (1 - state.profile.dropPercent / 100)));
+        return `Через ${daysUntilNext} дн. → ${nextLimit} тяг`;
+      },
+
+      getStreak(state) {
+        const todayKey = DateUtil.toKey();
+        let streak = 0;
+        let cursor = new Date();
+        for (let i = 0; i < 365; i++) {
+          const key = DateUtil.toKey(cursor);
+          if (key < state.profile.startDate) break;
+          const log = state.dailyLogs[key];
+          const limit = this.getLimitForDate(state, key);
+          if (key === todayKey) {
+            if (!log || limit === null || log.puffs <= limit) {
+              streak++;
+            } else {
+              break;
+            }
+          } else {
+            if (log && (limit === null || log.puffs <= limit)) {
+              streak++;
+            } else {
+              break;
+            }
+          }
+          cursor = DateUtil.addDays(cursor, -1);
+        }
+        return Math.max(streak, state.onboarded ? 1 : 0);
+      },
+
+      getAvoidedPuffs(state) {
+        const baseline = this.getEffectiveBaseline(state);
+        let avoided = 0;
+        Object.keys(state.dailyLogs).forEach(key => {
+          const log = state.dailyLogs[key];
+          if (typeof log.puffs === 'number' && log.puffs < baseline) {
+            avoided += (baseline - log.puffs);
+          }
+        });
+        return Math.max(0, Math.round(avoided));
+      }
+    };
+
+    /* =========================================================================
+       MODULE 5: Smart Recommendations Engine
+    ========================================================================= */
+    const RecommendationsEngine = {
+      tipIndex: 0,
+
+      healthFacts: [
+        {
+          title: 'Рецептори вже дякують',
+          body: 'Менше нікотинових сплесків протягом дня дають нервовій системі перепочити — смаки їжі та запахи поступово стають яскравішими.'
+        },
+        {
+          title: 'Спокійніший пульс і сон',
+          body: 'Зниження кількості тяг, особливо ввечері, зменшує навантаження на судини та допомагає легше засинати без «нікотинової бадьорості».'
+        },
+        {
+          title: 'Менше сухості в горлі',
+          body: 'Пропіленгліколь у рідинах для подів зневоднює слизову. Кожен день у межах плану помітно зменшує втому горла та спрагу.'
+        }
+      ],
+
+      podTips: [
+        {
+          title: 'Міцність рідини має значення',
+          body: 'Якщо тримаєшся на 50 мг, наступна баночка на 25 мг (або змішування 50/50) зніме різку дофамінову залежність без збільшення стресу.'
+        },
+        {
+          title: 'Обережно зі «скролінг-тягами»',
+          body: 'Найбільше тяг на поді стається непомітно під TikTok, Telegram або за комп’ютером. Спробуй класти под на інший край столу.'
+        },
+        {
+          title: 'Менш солодкий смак — менше потягу',
+          body: 'Десертні та яскраві ягідні рідини підкріплюють звичку як смаколик. Нейтральний або легкий м’ятний смак допомагає робити паузи природніше.'
+        }
+      ],
+
+      triggerAdvice: {
+        stress: 'Стрес — найчастіший тригер. Нікотин дає ілюзію розслаблення на 2 хвилини, але підвищує базову тривожність. Завтра при напрузі спробуй спершу 60-секундний SOS.',
+        boredom: 'Коли нудно, мозок шукає швидкий стимул. Допомагає тримати під рукою воду, м’ятну жуйку або просто встати на 2 хвилини.',
+        coffee: 'Зв’язка «кава + под» дуже міцна. Спробуй змінити чашку або випивати склянку води одразу після кави, щоб розірвати ритуал.',
+        scrolling: 'Під час скролінгу рука тягнеться до поду на автоматі. Прибери под у сумку чи іншу кімнату, коли сідаєш за телефон.',
+        social: 'У компанії легко збитися з ритму. Домовся з собою робити 1–2 тяги замість серії та частіше тримай у руці напій.'
+      },
+
+      sosTips: [
+        'Зроби 5 повільних ковтків прохолодної води — це перемикає рецептори в горлі.',
+        'Відклади рішення рівно на 10 хвилин. Якщо за 10 хвилин ще захочеш — тоді зробиш, але зазвичай хвиля спадає.',
+        'Вмий обличчя прохолодною водою або відкрий вікно на 30 секунд свіжого повітря.',
+        'Візьми м’ятну жуйку або льодяник — ротова звичка отримає безпечну заміну.',
+        'Зміни позу: встань, потягнися або пройдися кімнатою, щоб перервати автоматичний сценарій.'
+      ],
+
+      getCurrentRecommendation(state, todayPuffs, limit, todayTriggers) {
+        if (limit === null) {
+          return {
+            badge: 'Калібрування',
+            title: 'Просто спостерігай без тиску',
+            body: 'Зараз немає «правильної» чи «неправильної» цифри. Чесно фіксуй тяги, щоб за 3 дні ми побудували комфортний саме для тебе темп.',
+            overLimit: false,
+            icon: 'compass'
+          };
+        }
+
+        if (todayPuffs > limit) {
+          const lastTrigger = todayTriggers && todayTriggers.length ? todayTriggers[todayTriggers.length - 1] : null;
+          return {
+            badge: 'Без осуду',
+            title: 'Сьогодні вийшло більше — і це нормально',
+            body: lastTrigger
+              ? this.triggerAdvice[lastTrigger]
+              : 'Зниження ніколи не буває ідеально прямою лінією. Відміть нижче, що стало тригером — це дасть корисну підказку на завтра.',
+            overLimit: true,
+            icon: 'heart'
+          };
+        }
+
+        const pool = [...this.healthFacts, ...this.podTips];
+        if (state.profile.liquidStrengthMg >= 35) {
+          pool.unshift({
+            badge: 'Для твоєї міцності',
+            title: `Зараз ${state.profile.liquidStrengthMg} мг — є простір для м’якого кроку`,
+            body: 'Сольовий нікотин високої міцності швидко формує часті імпульси. Коли стабілізуєшся на новому ліміті, перехід на 25 мг зробить процес ще легшим.'
+          });
+        }
+        const item = pool[this.tipIndex % pool.length];
+        return {
+          badge: item.badge || (todayPuffs > 0 ? 'Ти в межах плану' : 'Оздоровчий фокус'),
+          title: item.title,
+          body: item.body,
+          overLimit: false,
+          icon: 'sparkles'
+        };
+      }
+    };
+
+    /* =========================================================================
+       MODULE 6: App State & Demo Generator
+    ========================================================================= */
+    let appState = StorageService.load();
+    let currentTab = 'dashboard';
+    let onboardingStep = 1;
+    let chartRangeDays = 7;
+    let puffsChartInstance = null;
+    let sosTipIndex = 0;
+
+    function getTodayLog() {
+      const key = DateUtil.toKey();
+      if (!appState.dailyLogs[key]) {
+        appState.dailyLogs[key] = {
+          puffs: 0,
+          limit: TaperEngine.getLimitForDate(appState, key),
+          triggers: [],
+          updatedAt: new Date().toISOString()
+        };
+      }
+      return appState.dailyLogs[key];
+    }
+
+    function loadDemoData() {
+      const start = DateUtil.addDays(new Date(), -13);
+      const demo = StorageService.createEmptyState();
+      demo.onboarded = true;
+      demo.profile = {
+        mode: 'known',
+        baselinePuffs: 140,
+        liquidStrengthMg: 25,
+        pacePreset: 'optimal',
+        dropPercent: 10,
+        stepDays: 3,
+        startDate: DateUtil.toKey(start)
+      };
+      demo.sosCompletedCount = 4;
+
+      const variances = [-4, -8, 2, -6, -10, -3, -8, -5, 4, -7, -6, -9, -5];
+      for (let i = 0; i < 13; i++) {
+        const dKey = DateUtil.toKey(DateUtil.addDays(start, i));
+        const limit = TaperEngine.getLimitForDate(demo, dKey);
+        const puffs = Math.max(12, limit + variances[i]);
+        demo.dailyLogs[dKey] = {
+          puffs,
+          limit,
+          triggers: puffs > limit ? ['stress'] : [],
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      const todayKey = DateUtil.toKey();
+      const todayLimit = TaperEngine.getLimitForDate(demo, todayKey);
+      demo.dailyLogs[todayKey] = {
+        puffs: Math.round(todayLimit * 0.48),
+        limit: todayLimit,
+        triggers: [],
+        updatedAt: new Date().toISOString()
+      };
+      demo.habitCompletions[todayKey] = ['h_water', 'h_desk'];
+
+      appState = demo;
+      StorageService.save(appState);
+      showToast('Завантажено демо за 14 днів');
+      renderApp();
+    }
+
+    /* =========================================================================
+       MODULE 7: Theme Management
+    ========================================================================= */
+    function applyTheme() {
+      const root = document.documentElement;
+      let isDark = false;
+      if (appState.themePreference === 'dark') {
+        isDark = true;
+      } else if (appState.themePreference === 'light') {
+        isDark = false;
+      } else if (TelegramBridge.isInsideTelegram && TelegramBridge.tg) {
+        isDark = TelegramBridge.tg.colorScheme === 'dark';
+      } else {
+        isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+
+      root.classList.toggle('dark', isDark);
+      const iconName = isDark ? 'sun' : 'moon';
+      ['themeToggleBtn', 'onboardingThemeBtn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
+      });
+      refreshIcons();
+      if (currentTab === 'stats' && appState.onboarded) {
+        renderStatsChart();
+      }
+    }
+
+    function toggleTheme() {
+      TelegramBridge.hapticSelection();
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      appState.themePreference = currentlyDark ? 'light' : 'dark';
+      StorageService.save(appState);
+      applyTheme();
+    }
+
+    /* =========================================================================
+       MODULE 8: UI Rendering
+    ========================================================================= */
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      const text = document.getElementById('toastText');
+      if (!el || !text) return;
+      text.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function renderApp() {
+      const obView = document.getElementById('onboardingView');
+      const mainApp = document.getElementById('mainApp');
+      if (!appState.onboarded) {
+        obView.classList.remove('hidden');
+        mainApp.classList.add('hidden');
+        renderOnboardingStep();
+      } else {
+        obView.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        TelegramBridge.setMainButton('', null, false);
+        renderHeader();
+        renderDashboard();
+        renderHabits();
+        renderStats();
+        switchTab(currentTab, false);
+      }
+      refreshIcons();
+    }
+
+    function renderHeader() {
+      const dayNum = DateUtil.daysBetween(appState.profile.startDate, DateUtil.toKey()) + 1;
+      document.getElementById('headerSubtitle').textContent =
+        `День ${dayNum} · ${appState.profile.liquidStrengthMg} мг`;
+    }
+
+    function renderDashboard() {
+      const todayKey = DateUtil.toKey();
+      const log = getTodayLog();
+      const limit = TaperEngine.getLimitForDate(appState, todayKey);
+      const puffs = log.puffs;
+      const isCalib = limit === null;
+
+      // Calibration Badge
+      const calibBadge = document.getElementById('calibrationBadge');
+      if (isCalib) {
+        calibBadge.classList.remove('hidden');
+        document.getElementById('calibrationBadgeText').textContent =
+          `Калібрування · День ${TaperEngine.getCalibrationDay(appState, todayKey)} з 3`;
+      } else {
+        calibBadge.classList.add('hidden');
+      }
+
+      // Ring math
+      const circumference = 2 * Math.PI * 94; // 590.62
+      const ratio = isCalib ? Math.min(1, puffs / 150) : (limit > 0 ? puffs / limit : 1);
+      const clampedRatio = Math.min(1, Math.max(0, ratio));
+      const offset = circumference * (1 - clampedRatio);
+
+      let ringColor = '#10b981'; // calm green
+      let statusText = 'Спокійний темп';
+      let pillBg = 'var(--accent-soft)';
+      let pillColor = 'var(--accent)';
+
+      if (isCalib) {
+        ringColor = '#10b981';
+        statusText = 'Збираємо базу';
+      } else if (ratio > 1) {
+        ringColor = '#fb7185'; // soft coral, guilt-free
+        statusText = `+${puffs - limit} понад план`;
+        pillBg = 'rgba(251, 113, 133, 0.14)';
+        pillColor = '#fb7185';
+      } else if (ratio >= 0.88) {
+        ringColor = '#f97316'; // warm orange
+        statusText = 'Майже біля ліміту';
+        pillBg = 'rgba(249, 115, 22, 0.14)';
+        pillColor = '#f97316';
+      } else if (ratio >= 0.65) {
+        ringColor = '#f59e0b'; // warm yellow
+        statusText = 'Помітний темп';
+        pillBg = 'rgba(245, 158, 11, 0.14)';
+        pillColor = '#d97706';
+      }
+
+      const ringEl = document.getElementById('progressRingCircle');
+      ringEl.style.strokeDasharray = circumference.toFixed(2);
+      ringEl.style.strokeDashoffset = offset.toFixed(2);
+      ringEl.style.stroke = ringColor;
+
+      document.getElementById('todayPuffsCount').textContent = puffs;
+      document.getElementById('todayLimitSlash').textContent = isCalib ? '' : `/ ${limit}`;
+
+      const pill = document.getElementById('ringStatusPill');
+      pill.textContent = statusText;
+      pill.style.background = pillBg;
+      pill.style.color = pillColor;
+
+      // Mini metrics
+      document.getElementById('metricRemaining').textContent = isCalib
+        ? 'Без ліміту'
+        : Math.max(0, limit - puffs);
+
+      const completedHabits = (appState.habitCompletions[todayKey] || []).length;
+      document.getElementById('metricHabitsMini').textContent = `${completedHabits} / ${appState.habits.length}`;
+      document.getElementById('metricStreakMini').textContent = `${TaperEngine.getStreak(appState)} дн.`;
+
+      // Undo button state
+      document.getElementById('undoPuffBtn').disabled = puffs <= 0;
+
+      // Smart Recommendation Card
+      const rec = RecommendationsEngine.getCurrentRecommendation(appState, puffs, limit, log.triggers);
+      document.getElementById('tipBadge').textContent = rec.badge;
+      document.getElementById('tipTitle').textContent = rec.title;
+      document.getElementById('tipBody').textContent = rec.body;
+      document.getElementById('tipIconWrap').innerHTML = `<i data-lucide="${rec.icon}" class="w-4 h-4"></i>`;
+
+      const triggerBox = document.getElementById('triggerSelectorBox');
+      if (rec.overLimit) {
+        triggerBox.classList.remove('hidden');
+        document.querySelectorAll('.trigger-chip').forEach(btn => {
+          const active = (log.triggers || []).includes(btn.dataset.trigger);
+          btn.style.background = active ? 'var(--accent-soft)' : 'var(--surface-elevated)';
+          btn.style.color = active ? 'var(--accent)' : 'var(--text-secondary)';
+        });
+      } else {
+        triggerBox.classList.add('hidden');
+      }
+      refreshIcons();
+    }
+
+    function renderHabits() {
+      const todayKey = DateUtil.toKey();
+      const doneSet = new Set(appState.habitCompletions[todayKey] || []);
+      const list = document.getElementById('habitsList');
+      list.innerHTML = '';
+
+      appState.habits.forEach(habit => {
+        const isDone = doneSet.has(habit.id);
+        const row = document.createElement('div');
+        row.className = 'habit-row card p-3.5 flex items-center gap-3 cursor-pointer';
+        row.dataset.habitId = habit.id;
+
+        row.innerHTML = `
+          <div class="habit-check w-6 h-6 rounded-full flex items-center justify-center shrink-0 border-2"
+               style="border-color: ${isDone ? 'var(--accent)' : 'var(--border-color)'}; background: ${isDone ? 'var(--accent)' : 'transparent'}; color: #fff;">
+            ${isDone ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+          </div>
+          <span class="flex-1 text-sm leading-snug ${isDone ? 'line-through opacity-60' : 'font-medium'}">${escapeHtml(habit.title)}</span>
+          ${habit.custom ? `
+            <button type="button" data-delete-habit="${habit.id}" aria-label="Видалити звичку"
+                    class="w-7 h-7 rounded-lg surface-muted flex items-center justify-center shrink-0"
+                    style="color: var(--text-muted);">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>` : ''}
+        `;
+
+        row.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-delete-habit]');
+          if (delBtn) {
+            e.stopPropagation();
+            deleteHabit(delBtn.dataset.deleteHabit);
+            return;
+          }
+          toggleHabit(habit.id);
+        });
+        list.appendChild(row);
+      });
+
+      const total = appState.habits.length;
+      const doneCount = doneSet.size;
+      const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+      document.getElementById('habitsRatioBadge').textContent = `${doneCount} / ${total}`;
+      document.getElementById('habitsProgressBar').style.width = `${pct}%`;
+      refreshIcons();
+    }
+
+    function renderStats() {
+      const streak = TaperEngine.getStreak(appState);
+      const avoided = TaperEngine.getAvoidedPuffs(appState);
+      document.getElementById('statStreakValue').textContent = streak;
+      document.getElementById('statAvoidedValue').textContent = avoided.toLocaleString('uk-UA');
+      document.getElementById('statBaselineVal').textContent = `${TaperEngine.getEffectiveBaseline(appState)} тяг / день`;
+      document.getElementById('statStrengthVal').textContent = `${appState.profile.liquidStrengthMg} мг`;
+      document.getElementById('statPaceVal').textContent = `-${appState.profile.dropPercent}% кожні ${appState.profile.stepDays} дн.`;
+      document.getElementById('statNextStepVal').textContent = TaperEngine.getNextStepInfo(appState);
+      document.getElementById('statSosCountVal').textContent = appState.sosCompletedCount || 0;
+
+      if (currentTab === 'stats') {
+        renderStatsChart();
+      }
+    }
+
+    function renderStatsChart() {
+      const canvas = document.getElementById('puffsChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const labels = [];
+      const actualData = [];
+      const limitData = [];
+      const barColors = [];
+      const today = new Date();
+      const isDark = document.documentElement.classList.contains('dark');
+
+      for (let i = chartRangeDays - 1; i >= 0; i--) {
+        const d = DateUtil.addDays(today, -i);
+        const key = DateUtil.toKey(d);
+        labels.push(chartRangeDays === 7 ? DateUtil.shortLabel(key) : String(d.getDate()));
+        const log = appState.dailyLogs[key];
+        const puffs = log ? log.puffs : 0;
+        const limit = key >= appState.profile.startDate ? TaperEngine.getLimitForDate(appState, key) : null;
+        actualData.push(puffs);
+        limitData.push(limit);
+
+        if (limit !== null && puffs > limit) {
+          barColors.push('rgba(251, 113, 133, 0.78)');
+        } else {
+          barColors.push(isDark ? 'rgba(52, 211, 153, 0.82)' : 'rgba(16, 185, 129, 0.82)');
+        }
+      }
+
+      if (puffsChartInstance) {
+        puffsChartInstance.destroy();
+      }
+
+      const textColor = isDark ? '#9fb0a8' : '#5c6e66';
+      const gridColor = isDark ? 'rgba(241, 245, 243, 0.06)' : 'rgba(23, 33, 29, 0.06)';
+
+      puffsChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Ліміт плану',
+              data: limitData,
+              borderColor: isDark ? '#a5b4fc' : '#6366f1',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              pointRadius: chartRangeDays === 7 ? 3 : 0,
+              tension: 0.3,
+              fill: false,
+              order: 1
+            },
+            {
+              type: 'bar',
+              label: 'Тяги',
+              data: actualData,
+              backgroundColor: barColors,
+              borderRadius: 6,
+              maxBarThickness: chartRangeDays === 7 ? 26 : 10,
+              order: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                color: textColor,
+                boxWidth: 10,
+                usePointStyle: true,
+                font: { family: 'Inter', size: 11 }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { family: 'Inter', size: 10 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: { color: textColor, font: { family: 'Inter', size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    function switchTab(tabName, triggerHaptic = true) {
+      currentTab = tabName;
+      if (triggerHaptic) TelegramBridge.hapticSelection();
+      ['dashboard', 'habits', 'stats'].forEach(t => {
+        const el = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.style.color = btn.dataset.tab === tabName ? 'var(--accent)' : 'var(--text-muted)';
+      });
+      if (tabName === 'stats') {
+        renderStats();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =========================================================================
+       MODULE 9: Actions (Puffs, Habits, Triggers, Settings)
+    ========================================================================= */
+    function addPuffs(delta) {
+      const log = getTodayLog();
+      log.puffs = Math.max(0, log.puffs + delta);
+      log.limit = TaperEngine.getLimitForDate(appState, DateUtil.toKey());
+      log.updatedAt = new Date().toISOString();
+      StorageService.save(appState);
+
+      if (delta > 0) {
+        TelegramBridge.hapticImpact('light');
+        const btn = document.getElementById('addPuffBtn');
+        btn.classList.remove('pulse-pop');
+        void btn.offsetWidth;
+        btn.classList.add('pulse-pop');
+      } else {
+        TelegramBridge.hapticSelection();
+      }
+
+      renderDashboard();
+      if (currentTab === 'stats') renderStats();
+    }
+
+    function setTodayTotalPuffs(total) {
+      const log = getTodayLog();
+      log.puffs = Math.max(0, Math.round(total));
+      log.limit = TaperEngine.getLimitForDate(appState, DateUtil.toKey());
+      log.updatedAt = new Date().toISOString();
+      StorageService.save(appState);
+      TelegramBridge.hapticNotification('success');
+      renderDashboard();
+      showToast(`Підсумок оновлено: ${log.puffs} тяг`);
+    }
+
+    function toggleHabit(habitId) {
+      const key = DateUtil.toKey();
+      const list = appState.habitCompletions[key] || [];
+      const idx = list.indexOf(habitId);
+      if (idx === -1) {
+        list.push(habitId);
+        TelegramBridge.hapticNotification('success');
+      } else {
+        list.splice(idx, 1);
+        TelegramBridge.hapticSelection();
+      }
+      appState.habitCompletions[key] = list;
+      StorageService.save(appState);
+      renderHabits();
+      renderDashboard();
+    }
+
+    function addCustomHabit(title) {
+      const clean = title.trim();
+      if (!clean) return;
+      appState.habits.push({
+        id: 'h_' + Date.now(),
+        title: clean,
+        custom: true
+      });
+      StorageService.save(appState);
+      TelegramBridge.hapticImpact('light');
+      renderHabits();
+      renderDashboard();
+      showToast('Звичку додано');
+    }
+
+    function deleteHabit(habitId) {
+      appState.habits = appState.habits.filter(h => h.id !== habitId);
+      const key = DateUtil.toKey();
+      if (appState.habitCompletions[key]) {
+        appState.habitCompletions[key] = appState.habitCompletions[key].filter(id => id !== habitId);
+      }
+      StorageService.save(appState);
+      TelegramBridge.hapticSelection();
+      renderHabits();
+      renderDashboard();
+    }
+
+    /* =========================================================================
+       MODULE 10: Onboarding Controller
+    ========================================================================= */
+    const obDraft = {
+      mode: 'known',
+      baselinePuffs: 120,
+      liquidStrengthMg: 50,
+      pacePreset: 'optimal',
+      dropPercent: 10,
+      stepDays: 3
+    };
+
+    function updatePaceForecast() {
+      const el = document.getElementById('paceForecastText');
+      if (obDraft.mode === 'calibration') {
+        el.textContent = `Перші 3 дні — вільне калібрування без лімітів. Далі знижуємо на ${obDraft.dropPercent}% кожні ${obDraft.stepDays} дн.`;
+        return;
+      }
+      const stepsIn30 = Math.floor(30 / Math.max(1, obDraft.stepDays));
+      const target30 = Math.max(5, Math.round(obDraft.baselinePuffs * Math.pow(1 - obDraft.dropPercent / 100, stepsIn30)));
+      el.textContent = `Стартуємо з ${obDraft.baselinePuffs} тяг. За 30 днів денний ліміт м'яко знизиться приблизно до ${target30} тяг.`;
+    }
+
+    function renderOnboardingStep() {
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`obStep${n}`).classList.toggle('hidden', n !== onboardingStep);
+        const bar = document.getElementById(`stepBar${n}`);
+        bar.style.background = n <= onboardingStep ? 'var(--accent)' : 'var(--surface-elevated)';
+      });
+
+      document.getElementById('obBackBtn').classList.toggle('hidden', onboardingStep === 1);
+      const nextBtn = document.getElementById('obNextBtn');
+      const ctaText = onboardingStep === 3 ? 'Почати мій план' : 'Далі';
+      nextBtn.textContent = ctaText;
+
+      if (onboardingStep === 3) updatePaceForecast();
+      TelegramBridge.setMainButton(ctaText, handleOnboardingNext, true);
+    }
+
+    function handleOnboardingNext() {
+      TelegramBridge.hapticImpact('light');
+      if (onboardingStep < 3) {
+        onboardingStep++;
+        renderOnboardingStep();
+      } else {
+        appState.onboarded = true;
+        appState.profile = {
+          mode: obDraft.mode,
+          baselinePuffs: Math.max(10, Number(obDraft.baselinePuffs) || 120),
+          liquidStrengthMg: Math.max(0, Number(obDraft.liquidStrengthMg) || 0),
+          pacePreset: obDraft.pacePreset,
+          dropPercent: Math.min(25, Math.max(2, Number(obDraft.dropPercent) || 10)),
+          stepDays: Math.min(14, Math.max(2, Number(obDraft.stepDays) || 3)),
+          startDate: DateUtil.toKey()
+        };
+        getTodayLog();
+        StorageService.save(appState);
+        TelegramBridge.hapticNotification('success');
+        renderApp();
+        showToast('План готовий! Рухаємось м’яко');
+      }
+    }
+
+    /* =========================================================================
+       MODULE 11: SOS 60s Breathing Controller (4s inhale - 4s hold - 4s exhale)
+    ========================================================================= */
+    const BreathingController = {
+      totalSeconds: 60,
+      remaining: 60,
+      running: false,
+      timerId: null,
+      phases: [
+        { name: 'Вдих', className: 'phase-inhale', duration: 4 },
+        { name: 'Затримка', className: 'phase-hold', duration: 4 },
+        { name: 'Видих', className: 'phase-exhale', duration: 4 }
+      ],
+
+      start() {
+        if (this.running) return;
+        if (this.remaining <= 0) this.remaining = this.totalSeconds;
+        this.running = true;
+        document.getElementById('sosToggleBtn').textContent = 'Пауза';
+        this.updateVisuals(true);
+        clearInterval(this.timerId);
+        this.timerId = setInterval(() => {
+          this.remaining -= 1;
+          if (this.remaining <= 0) {
+            this.complete();
+            return;
+          }
+          this.updateVisuals(false);
+        }, 1000);
+      },
+
+      pause() {
+        this.running = false;
+        clearInterval(this.timerId);
+        document.getElementById('sosToggleBtn').textContent = 'Продовжити';
+      },
+
+      reset() {
+        this.pause();
+        this.remaining = this.totalSeconds;
+        const orb = document.getElementById('breathOrb');
+        orb.classList.remove('phase-inhale', 'phase-hold', 'phase-exhale');
+        document.getElementById('breathPhaseLabel').textContent = 'Готовий?';
+        document.getElementById('breathPhaseTimer').textContent = '4с · 4с · 4с';
+        document.getElementById('sosCountdown').textContent = '01:00';
+        document.getElementById('sosStatusHint').textContent = 'Пік бажання зазвичай триває всього 1–3 хвилини';
+        document.getElementById('sosToggleBtn').textContent = 'Почати дихання';
+      },
+
+      updateVisuals(forceHaptic) {
+        const elapsed = this.totalSeconds - this.remaining;
+        const cyclePos = elapsed % 12; // 4 + 4 + 4
+        const phaseIndex = Math.floor(cyclePos / 4);
+        const phaseSecLeft = 4 - (cyclePos % 4);
+        const phase = this.phases[phaseIndex];
+
+        if (forceHaptic || cyclePos % 4 === 0) {
+          TelegramBridge.hapticImpact('light');
+        }
+
+        const orb = document.getElementById('breathOrb');
+        orb.classList.remove('phase-inhale', 'phase-hold', 'phase-exhale');
+        orb.classList.add(phase.className);
+        document.getElementById('breathPhaseLabel').textContent = phase.name;
+        document.getElementById('breathPhaseTimer').textContent = `${phaseSecLeft} сек`;
+
+        const mins = String(Math.floor(this.remaining / 60)).padStart(2, '0');
+        const secs = String(this.remaining % 60).padStart(2, '0');
+        document.getElementById('sosCountdown').textContent = `${mins}:${secs}`;
+      },
+
+      complete() {
+        this.pause();
+        this.remaining = 0;
+        const orb = document.getElementById('breathOrb');
+        orb.classList.remove('phase-inhale', 'phase-hold', 'phase-exhale');
+        document.getElementById('breathPhaseLabel').textContent = 'Чудово!';
+        document.getElementById('breathPhaseTimer').textContent = 'Хвиля позаду';
+        document.getElementById('sosCountdown').textContent = '00:00';
+        document.getElementById('sosStatusHint').textContent = 'Ти щойно витримав паузу — рецептори вже заспокоюються.';
+        document.getElementById('sosToggleBtn').textContent = 'Пройти ще раз';
+
+        appState.sosCompletedCount = (appState.sosCompletedCount || 0) + 1;
+        StorageService.save(appState);
+        TelegramBridge.hapticNotification('success');
+        if (currentTab === 'stats') renderStats();
+      }
+    };
+
+    /* =========================================================================
+       MODULE 12: Event Bindings & Bootstrap
+    ========================================================================= */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      TelegramBridge.hapticSelection();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('JSON скопійовано в буфер');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSON скопійовано в буфер');
+      } catch (_) {
+        showToast('Не вдалося скопіювати');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function bindEvents() {
+      // Theme buttons
+      document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+      document.getElementById('onboardingThemeBtn').addEventListener('click', toggleTheme);
+
+      // Onboarding Step 1
+      document.getElementById('modeKnownBtn').addEventListener('click', () => {
+        obDraft.mode = 'known';
+        TelegramBridge.hapticSelection();
+        document.getElementById('modeKnownBtn').style.borderColor = 'var(--accent)';
+        document.getElementById('modeCalibBtn').style.borderColor = 'transparent';
+        document.getElementById('baselineSliderBox').classList.remove('hidden');
+        document.getElementById('calibrationInfoBox').classList.add('hidden');
+      });
+
+      document.getElementById('modeCalibBtn').addEventListener('click', () => {
+        obDraft.mode = 'calibration';
+        TelegramBridge.hapticSelection();
+        document.getElementById('modeCalibBtn').style.borderColor = 'var(--accent)';
+        document.getElementById('modeKnownBtn').style.borderColor = 'transparent';
+        document.getElementById('baselineSliderBox').classList.add('hidden');
+        document.getElementById('calibrationInfoBox').classList.remove('hidden');
+      });
+
+      const rangeEl = document.getElementById('baselineRange');
+      const numEl = document.getElementById('baselineNumberInput');
+      rangeEl.addEventListener('input', () => {
+        obDraft.baselinePuffs = Number(rangeEl.value);
+        numEl.value = obDraft.baselinePuffs;
+      });
+      numEl.addEventListener('input', () => {
+        const val = Math.max(10, Math.min(600, Number(numEl.value) || 10));
+        obDraft.baselinePuffs = val;
+        rangeEl.value = Math.min(350, val);
+      });
+
+      // Onboarding Step 2
+      document.querySelectorAll('.strength-card').forEach(card => {
+        card.addEventListener('click', () => {
+          TelegramBridge.hapticSelection();
+          obDraft.liquidStrengthMg = Number(card.dataset.strength);
+          document.getElementById('customStrengthInput').value = '';
+          document.querySelectorAll('.strength-card').forEach(c => {
+            c.style.borderColor = c === card ? 'var(--accent)' : 'transparent';
+          });
+        });
+      });
+      document.getElementById('customStrengthInput').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (!Number.isNaN(v) && e.target.value !== '') {
+          obDraft.liquidStrengthMg = Math.max(0, Math.min(70, v));
+          document.querySelectorAll('.strength-card').forEach(c => {
+            c.style.borderColor = 'transparent';
+          });
+        }
+      });
+
+      // Onboarding Step 3
+      document.querySelectorAll('.pace-card').forEach(card => {
+        card.addEventListener('click', () => {
+          TelegramBridge.hapticSelection();
+          const pace = card.dataset.pace;
+          obDraft.pacePreset = pace;
+          document.querySelectorAll('.pace-card').forEach(c => {
+            c.style.borderColor = c === card ? 'var(--accent)' : 'transparent';
+          });
+          const customBox = document.getElementById('customPaceBox');
+          if (pace === 'gentle') {
+            obDraft.dropPercent = 5;
+            obDraft.stepDays = 4;
+            customBox.classList.add('hidden');
+          } else if (pace === 'optimal') {
+            obDraft.dropPercent = 10;
+            obDraft.stepDays = 3;
+            customBox.classList.add('hidden');
+          } else {
+            obDraft.dropPercent = Number(document.getElementById('customDropPct').value) || 8;
+            obDraft.stepDays = Number(document.getElementById('customStepDays').value) || 4;
+            customBox.classList.remove('hidden');
+          }
+          updatePaceForecast();
+        });
+      });
+
+      ['customDropPct', 'customStepDays'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          obDraft.dropPercent = Math.max(2, Math.min(25, Number(document.getElementById('customDropPct').value) || 8));
+          obDraft.stepDays = Math.max(2, Math.min(14, Number(document.getElementById('customStepDays').value) || 4));
+          updatePaceForecast();
+        });
+      });
+
+      document.getElementById('obNextBtn').addEventListener('click', handleOnboardingNext);
+      document.getElementById('obBackBtn').addEventListener('click', () => {
+        if (onboardingStep > 1) {
+          onboardingStep--;
+          TelegramBridge.hapticSelection();
+          renderOnboardingStep();
+        }
+      });
+      document.getElementById('loadDemoBtn').addEventListener('click', loadDemoData);
+
+      // Dashboard Controls
+      document.getElementById('addPuffBtn').addEventListener('click', () => addPuffs(1));
+      document.getElementById('undoPuffBtn').addEventListener('click', () => addPuffs(-1));
+      document.getElementById('nextTipBtn').addEventListener('click', () => {
+        TelegramBridge.hapticSelection();
+        RecommendationsEngine.tipIndex++;
+        renderDashboard();
+      });
+
+      // Trigger chips
+      document.querySelectorAll('.trigger-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const log = getTodayLog();
+          const t = chip.dataset.trigger;
+          log.triggers = log.triggers || [];
+          const idx = log.triggers.indexOf(t);
+          if (idx === -1) log.triggers.push(t);
+          else log.triggers.splice(idx, 1);
+          StorageService.save(appState);
+          TelegramBridge.hapticSelection();
+          renderDashboard();
+        });
+      });
+
+      // Bottom Nav Tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Habits Form
+      document.getElementById('addHabitForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newHabitInput');
+        addCustomHabit(input.value);
+        input.value = '';
+      });
+
+      // Stats Range Toggle
+      document.getElementById('range7Btn').addEventListener('click', () => {
+        chartRangeDays = 7;
+        TelegramBridge.hapticSelection();
+        document.getElementById('range7Btn').style.background = 'var(--surface-color)';
+        document.getElementById('range7Btn').style.color = 'var(--text-primary)';
+        document.getElementById('range30Btn').style.background = 'transparent';
+        document.getElementById('range30Btn').style.color = 'var(--text-secondary)';
+        renderStatsChart();
+      });
+      document.getElementById('range30Btn').addEventListener('click', () => {
+        chartRangeDays = 30;
+        TelegramBridge.hapticSelection();
+        document.getElementById('range30Btn').style.background = 'var(--surface-color)';
+        document.getElementById('range30Btn').style.color = 'var(--text-primary)';
+        document.getElementById('range7Btn').style.background = 'transparent';
+        document.getElementById('range7Btn').style.color = 'var(--text-secondary)';
+        renderStatsChart();
+      });
+
+      // Batch / Manual Modal
+      document.getElementById('openBatchBtn').addEventListener('click', () => {
+        document.getElementById('batchTotalInput').value = getTodayLog().puffs;
+        document.getElementById('batchAddInput').value = '';
+        openModal('batchModal');
+      });
+      document.getElementById('closeBatchBtn').addEventListener('click', () => closeModal('batchModal'));
+      document.getElementById('batchModal').addEventListener('click', (e) => {
+        if (e.target.id === 'batchModal') closeModal('batchModal');
+      });
+
+      document.getElementById('batchTabAdd').addEventListener('click', () => {
+        TelegramBridge.hapticSelection();
+        document.getElementById('batchAddPanel').classList.remove('hidden');
+        document.getElementById('batchTotalPanel').classList.add('hidden');
+        document.getElementById('batchTabAdd').style.background = 'var(--surface-color)';
+        document.getElementById('batchTabAdd').style.color = 'var(--text-primary)';
+        document.getElementById('batchTabTotal').style.background = 'transparent';
+        document.getElementById('batchTabTotal').style.color = 'var(--text-secondary)';
+      });
+      document.getElementById('batchTabTotal').addEventListener('click', () => {
+        TelegramBridge.hapticSelection();
+        document.getElementById('batchTotalPanel').classList.remove('hidden');
+        document.getElementById('batchAddPanel').classList.add('hidden');
+        document.getElementById('batchTabTotal').style.background = 'var(--surface-color)';
+        document.getElementById('batchTabTotal').style.color = 'var(--text-primary)';
+        document.getElementById('batchTabAdd').style.background = 'transparent';
+        document.getElementById('batchTabAdd').style.color = 'var(--text-secondary)';
+      });
+
+      document.querySelectorAll('.quick-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.quickAdd);
+          addPuffs(val);
+          closeModal('batchModal');
+          showToast(`Додано +${val} тяг`);
+        });
+      });
+
+      document.getElementById('confirmBatchAddBtn').addEventListener('click', () => {
+        const val = Number(document.getElementById('batchAddInput').value);
+        if (val > 0) {
+          addPuffs(Math.round(val));
+          closeModal('batchModal');
+          showToast(`Додано +${Math.round(val)} тяг`);
+        }
+      });
+
+      document.getElementById('confirmBatchTotalBtn').addEventListener('click', () => {
+        const raw = document.getElementById('batchTotalInput').value;
+        if (raw !== '' && Number(raw) >= 0) {
+          setTodayTotalPuffs(Number(raw));
+          closeModal('batchModal');
+        }
+      });
+
+      // SOS Modal
+      document.getElementById('openSosBtn').addEventListener('click', () => {
+        BreathingController.reset();
+        document.getElementById('sosTipText').textContent = RecommendationsEngine.sosTips[sosTipIndex % RecommendationsEngine.sosTips.length];
+        openModal('sosModal');
+      });
+      document.getElementById('closeSosBtn').addEventListener('click', () => {
+        BreathingController.pause();
+        closeModal('sosModal');
+      });
+      document.getElementById('sosModal').addEventListener('click', (e) => {
+        if (e.target.id === 'sosModal') {
+          BreathingController.pause();
+          closeModal('sosModal');
+        }
+      });
+      document.getElementById('sosToggleBtn').addEventListener('click', () => {
+        if (BreathingController.running) BreathingController.pause();
+        else BreathingController.start();
+      });
+      document.getElementById('sosResetBtn').addEventListener('click', () => {
+        TelegramBridge.hapticSelection();
+        BreathingController.reset();
+      });
+      document.getElementById('nextSosTipBtn').addEventListener('click', () => {
+        TelegramBridge.hapticSelection();
+        sosTipIndex++;
+        document.getElementById('sosTipText').textContent = RecommendationsEngine.sosTips[sosTipIndex % RecommendationsEngine.sosTips.length];
+      });
+
+      // Settings Modal
+      document.getElementById('settingsOpenBtn').addEventListener('click', () => {
+        document.getElementById('setStrength').value = appState.profile.liquidStrengthMg;
+        document.getElementById('setBaseline').value = appState.profile.baselinePuffs;
+        document.getElementById('setDropPct').value = appState.profile.dropPercent;
+        document.getElementById('setStepDays').value = appState.profile.stepDays;
+        openModal('settingsModal');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => closeModal('settingsModal'));
+      document.getElementById('settingsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'settingsModal') closeModal('settingsModal');
+      });
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        appState.profile.liquidStrengthMg = Math.max(0, Math.min(70, Number(document.getElementById('setStrength').value) || 0));
+        appState.profile.baselinePuffs = Math.max(10, Math.min(600, Number(document.getElementById('setBaseline').value) || 120));
+        appState.profile.dropPercent = Math.max(2, Math.min(25, Number(document.getElementById('setDropPct').value) || 10));
+        appState.profile.stepDays = Math.max(2, Math.min(14, Number(document.getElementById('setStepDays').value) || 3));
+        StorageService.save(appState);
+        TelegramBridge.hapticNotification('success');
+        closeModal('settingsModal');
+        renderApp();
+        showToast('Налаштування збережено');
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', () => {
+        copyTextSafe(JSON.stringify(appState, null, 2));
+      });
+
+      document.getElementById('loadDemoFromSettingsBtn').addEventListener('click', () => {
+        closeModal('settingsModal');
+        loadDemoData();
+      });
+
+      document.getElementById('resetAppBtn').addEventListener('click', () => {
+        StorageService.clear();
+        appState = StorageService.createEmptyState();
+        onboardingStep = 1;
+        closeModal('settingsModal');
+        renderApp();
+        showToast('Профіль скинуто');
+      });
+    }
+
+    // Bootstrap
+    window.addEventListener('DOMContentLoaded', () => {
+      TelegramBridge.init();
+      bindEvents();
+      applyTheme();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
